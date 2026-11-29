@@ -1,5 +1,6 @@
-
+from datetime import timedelta
 from pathlib import Path
+
 from . import conf
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -24,6 +25,21 @@ INSTALLED_APPS = [
 ]
 
 AUTH_USER_MODEL = 'auths.User'
+
+AUTH_PASSWORD_VALIDATORS = [
+    {
+        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+    },
+]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -63,6 +79,25 @@ TEMPLATES = [
     },
 ]
 
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ),
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticated',
+    ),
+}
+
+
+ACCESS_TOKEN_LIFETIME = timedelta(minutes=15)
+REFRESH_TOKEN_LIFETIME = timedelta(days=1)
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': ACCESS_TOKEN_LIFETIME,
+    'REFRESH_TOKEN_LIFETIME': REFRESH_TOKEN_LIFETIME,
+    'AUTH_HEADER_TYPES': ('Bearer',),
+}
+
 UNFOLD = {
     "SITE_TITLE": "Blog API Admin",
     "SITE_HEADER": "Blog Management",
@@ -86,5 +121,19 @@ UNFOLD = {
     },
 
     "DASHBOARD_CALLBACK": "apps.blog.dashboard.dashboard_callback",
-    
 }
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": conf.REDIS_URL,
+    }
+}
+
+CELERY_BROKER_URL = conf.REDIS_URL
+CELERY_RESULT_BACKEND = conf.REDIS_URL
+
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+
+DEFAULT_FROM_EMAIL = "noreply@blog.local"
